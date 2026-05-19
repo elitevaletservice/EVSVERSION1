@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Valet Services - Dashboard</title>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --black: #121212;
+            --dark-grey: #1C1C1C;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--black);
+            color: var(--white);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--gold);
+            font-size: 24px;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #888;
+            margin-bottom: 35px;
+        }
+
+        /* Card Elements */
+        .card {
+            background-color: var(--dark-grey);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 6px 0 16px 0;
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: var(--white);
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--gold);
+            outline: none;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            font-size: 13px;
+            color: var(--gold);
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--gold);
+            color: var(--black);
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background-color: #f3ca4c;
+            transform: translateY(-2px);
+        }
+
+        .secondary-btn {
+            background-color: #333;
+            color: var(--white);
+            margin-top: 10px;
+            border: 1px solid #444;
+        }
+
+        .secondary-btn:hover {
+            background-color: #444;
+        }
+
+        /* Dashboard Menu Configuration */
+        #dashboard {
+            display: none;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .grid-item {
+            background-color: var(--dark-grey);
+            padding: 25px 10px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .grid-item:hover {
+            border-color: var(--gold);
+            background-color: #222;
+        }
+
+        .icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .inspection-item {
+            grid-column: span 2;
+            border-color: rgba(212, 175, 55, 0.4);
+        }
+
+        /* Overlays / Popups */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: var(--dark-grey);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--gold);
+            width: 90%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px; right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .close-btn:hover {
+            color: var(--white);
+        }
+
+        /* Two-Column Layout */
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        /* Customer Detail Display */
+        .detail-display {
+            background-color: #222;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: left;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+        }
+
+        .detail-row {
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .detail-label {
+            color: var(--gold);
+            font-weight: bold;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        #cameraView {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            background: #000;
+            margin-top: 15px;
+            display: none;
+            border-radius: 6px;
+            border: 1px solid #444;
+        }
+
+        @media (max-width: 480px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            .full-width {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>ELITE VALET</h1>
+        <div class="subtitle">Concierge & Transport</div>
+
+        <!-- SCREEN 1: STAFF PORTAL LOGIN -->
+        <div id="loginScreen" class="card">
+            <h3 style="color: var(--gold); margin-top: 0; margin-bottom: 20px; letter-spacing: 1px;">Staff Authentication</h3>
+            
+            <label for="staffSelect">Select Staff Member</label>
+            <select id="staffSelect">
+                <option value="member1">1. Prashanth Nangunoori</option>
+                <option value="member2">2. Team Member 2</option>
+                <option value="member3">3. Team Member 3</option>
+                <option value="member4">4. Team Member 4</option>
+                <option value="member5">5. Team Member 5</option>
+                <option value="member6">6. Team Member 6</option>
+                <option value="member7">7. Team Member 7</option>
+                <option value="member8">8. Team Member 8</option>
+                <option value="member9">9. Team Member 9</option>
+                <option value="member10">10. Team Member 10</option>
+            </select>
+
+            <label for="staffPassword">System Password</label>
+            <input type="password" id="staffPassword" placeholder="Enter security password...">
+            
+            <button onclick="validateStaffLogin()">Access Home Dashboard</button>
+        </div>
+
+        <!-- SCREEN 2: MAIN HOME DASHBOARD -->
+        <div id="dashboard">
+            <p id="welcomeText" style="color: var(--gold); font-weight: bold; margin-bottom: 20px; font-size: 14px; letter-spacing: 1px; text-transform: uppercase;"></p>
+            <div class="grid">
+                <div class="grid-item" onclick="openCheckInLookup()">
+                    <span class="icon">📥</span>
+                    <span>Check In</span>
+                </div>
+                <div class="grid-item" onclick="openModal('Movements')">
+                    <span class="icon">🏎️</span>
+                    <span>Movements</span>
+                </div>
+                <div class="grid-item" onclick="openBookingModal()">
+                    <span class="icon">➕</span>
+                    <span>New Booking</span>
+                </div>
+                <div class="grid-item" onclick="openModal('Assistance')">
+                    <span class="icon">🆘</span>
+                    <span>Assistance</span>
+                </div>
+                <div class="grid-item inspection-item" onclick="openInspection()">
+                    <span class="icon" style="color: var(--gold);">📸</span>
+                    <span style="color: var(--gold); font-weight: bold;">Vehicle Inspection</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN TEMPLATE MODAL (Movements, Assistance) -->
+    <div id="standardModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3 id="modalTitle" style="color: var(--gold); margin-top: 0; letter-spacing: 1px;"></h3>
+            <p id="modalBody" style="font-size: 14px; color: #ccc; line-height: 1.4;"></p>
+            <button onclick="closeModal()">Confirm Action Logs</button>
+        </div>
+    </div>
+
+    <!-- NEW BOOKING FORM OVERLAY (Two-Column Layout) -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeBookingModal()">&times;</span>
+            <h3 style="color: var(--gold); margin-top: 0; letter-spacing: 1px; margin-bottom: 20px;">New Booking Form</h3>
+            
+            <form id="intakeForm" onsubmit="saveBookingForm(event)">
+                <div class="form-row">
+                    <div>
+                        <label>First Name</label>
+                        <input type="text" id="clientName" required placeholder="John">
+                    </div>
+                    <div>
+                        <label>Surname</label>
+                        <input type="text" id="clientSurname" required placeholder="Smith">
+                    </div>
+
+                    <div>
+                        <label>Number of People</label>
+                        <input type="number" id="peopleCount" min="1" max="10" value="1" required>
+                    </div>
+                    <div>
+                        <label>Phone Number</label>
+                        <input type="tel" id="clientPhone" required placeholder="+1 555-0199">
+                    </div>
+
+                    <div>
+                        <label>Picking Up Date & Time</label>
+                        <input type="datetime-local" id="pickupDate" required>
+                    </div>
+                    <div>
+                        <label>Drop Off Date & Time</label>
+                        <input type="datetime-local" id="dropoffDate" required>
+                    </div>
+
+                    <div class="full-width">
+                        <label>Service Station Address</label>
+                        <input type="text" id="stationAddress" required placeholder="Type address or select option..." autocomplete="street-address" list="popularStations">
+                        <datalist id="popularStations">
+                            <option value="Mercedes-Benz Service Center Central">
+                            <option value="Elite Authorized Diagnostics Depot">
+                            <option value="Grand Avenue Premium Luxury Auto Care">
+                        </datalist>
+                    </div>
+
+                    <div class="full-width">
+                        <label>Comments / Special Requests</label>
+                        <textarea id="formComments" rows="3" placeholder="Notes..."></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" style="margin-top: 10px;">Submit Asset Records</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CHECK IN WORKFLOW: STEP 1 (LOOKUP CODE) -->
+    <div id="checkInLookupModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeCheckInLookup()">&times;</span>
+            <h3 style="color: var(--gold); margin-top: 0; letter-spacing: 1px;">Check In Asset</h3>
+            <p style="font-size: 14px; color: #ccc;">Enter target Booking Code to load assignment specifications.</p>
+            <input type="text" id="lookupTargetCode" placeholder="e.g. BKN-123" style="text-transform: uppercase;">
+            <button onclick="lookupBookingDetails()">Search Booking</button>
+        </div>
+    </div>
+
+    <!-- CHECK IN WORKFLOW: STEP 2 (DISPLAY PROFILE & CONFIRM) -->
+    <div id="checkInDetailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeCheckInDetails()">&times;</span>
+            <h3 style="color: var(--gold); margin-top: 0; letter-spacing: 1px; margin-bottom: 15px;">Verify Manifest</h3>
+            
+            <div class="detail-display" id="customerDetailsContainer">
+                <!-- Injected dynamically via Javascript -->
+            </div>
+
+            <button onclick="executeCheckInProcess()">Confirm & Process Check In</button>
+            <button onclick="closeCheckInDetails()" class="secondary-btn">Cancel</button>
+        </div>
+    </div>
+
+    <!-- VEHICLE INSPECTION OPTION -->
+    <div id="inspectionModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeInspection()">&times;</span>
+            <h3 style="color: var(--gold); margin-top: 0; letter-spacing: 1px;">Vehicle Inspection</h3>
+            <p style="font-size: 14px; color: #ccc;">Photos save directly into local device storage logs.</p>
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display: none;" onchange="handlePhoto(this)">
+            <button onclick="triggerCameraInput()">Open Device Camera</button>
+            <img id="cameraView" src="" alt="Asset Snapshot">
+            <button id="saveBtn" style="margin-top:15px; display:none;" onclick="savePhotoLocally()">Save to Secure Device Logs</button>
+        </div>
+    </div>
+
+    <script>
+        let loggedInUser = "";
+        let db = null;
+        let base64ImageData = "";
+        let verifiedBookingRecord = null;
+
+        // Secure credential mapping database for the 10 team members
+        const staffCredentials = {
+            member1: { name: "Prashanth Nangunoori", pin: "Pn191193" },
+            member2: { name: "Team Member 2", pin: "Team2" },
+            member3: { name: "Team Member 3", pin: "Team3" },
+            member4: { name: "Team Member 4", pin: "Team4" },
+            member5: { name: "Team Member 5", pin: "Team5" },
+            member6: { name: "Team Member 6", pin: "Team6" },
+            member7: { name: "Team Member 7", pin: "Team7" },
+            member8: { name: "Team Member 8", pin: "Team8" },
+            member9: { name: "Team Member 9", pin: "Team9" },
+            member10: { name: "Team Member 10", pin: "Team10" }
+        };
+
+        // Initialize local IndexedDB engine
+        const request = indexedDB.open("ValetInspectionDB", 1);
+        request.onupgradeneeded = function(e) {
+            let localDb = e.target.result;
+            if (!localDb.objectStoreNames.contains("photos")) { localDb.createObjectStore("photos", { keyPath: "id" }); }
+            if (!localDb.objectStoreNames.contains("bookings")) { localDb.createObjectStore("bookings", { keyPath: "id" }); }
+        };
+        request.onsuccess = function(e) { db = e.target.result; };
+
+        // Process staff credential authentication check
+        function validateStaffLogin() {
+            const selectedKey = document.getElementById('staffSelect').value;
+            const enteredPassword = document.getElementById('staffPassword').value.trim();
+            const matchingProfile = staffCredentials[selectedKey];
+
+            if (matchingProfile && enteredPassword === matchingProfile.pin) {
+                loggedInUser = matchingProfile.name;
+                
+                // Transition cleanly straight to home dashboard
+                document.getElementById('welcomeText').innerText = "Active Operator: " + loggedInUser;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+            } else {
+                alert("Authentication failed. Invalid password credential configuration provided.");
+            }
+        }
+
+        function openModal(title) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalBody').innerText = `Executing workflow pipeline step [${title}] overseen by tracking operator: ${loggedInUser}.`;
+            document.getElementById('standardModal').style.display = 'flex';
+        }
+        function closeModal() { document.getElementById('standardModal').style.display = 'none'; }
+
+        function openBookingModal() { document.getElementById('bookingModal').style.display = 'flex'; }
+        function closeBookingModal() { document.getElementById('bookingModal').style.display = 'none'; }
+
+        // Commits new record structures
+        function saveBookingForm(event) {
+            event.preventDefault();
+            if (!db) return alert("Storage engine offline.");
+
+            const transaction = db.transaction(["bookings"], "readwrite");
+            const store = transaction.objectStore("bookings");
+            const assignedCode = "BKN-" + Math.floor(1000 + Math.random() * 9000);
+
+            const bookingData = {
+                id: assignedCode,
+                firstName: document.getElementById('clientName').value,
+                surname: document.getElementById('clientSurname').value,
+                people: document.getElementById('peopleCount').value,
+                phone: document.getElementById('clientPhone').value,
+                pickup: document.getElementById('pickupDate').value,
+                dropoff: document.getElementById('dropoffDate').value,
+                address: document.getElementById('stationAddress').value,
+                comments: document.getElementById('formComments').value,
+                operator: loggedInUser,
+                timestamp: new Date().toLocaleString()
+            };
+
+            store.add(bookingData).onsuccess = function() {
+                alert(`Booking assigned systematically! Share this custom identifier code with the client: ${assignedCode}`);
+                document.getElementById('intakeForm').reset();
+                closeBookingModal();
+            };
+        }
+
+        // Check In Flow Logic
+        function openCheckInLookup() { document.getElementById('checkInLookupModal').style.display = 'flex'; }
+        function closeCheckInLookup() { document.getElementById('checkInLookupModal').style.display = 'none'; }
+        function closeCheckInDetails() { document.getElementById('checkInDetailsModal').style.display = 'none'; }
+
+        function lookupBookingDetails() {
+            const targetCode = document.getElementById('lookupTargetCode').value.trim().toUpperCase();
+            if (targetCode === "") return alert("Please supply a search code.");
+
+            const transaction = db.transaction(["bookings"], "readonly");
+            const store = transaction.objectStore("bookings");
+            const getRequest = store.get(targetCode);
+
+            getRequest.onsuccess = function(e) {
+                const record = e.target.result;
+                if (!record) {
+                    alert("No client structure discovered matching that reference credential identifier.");
+                    return;
+                }
+
+                verifiedBookingRecord = record;
+                
+                const container = document.getElementById('customerDetailsContainer');
+                container.innerHTML = `
+                    <div class="detail-row"><div class="detail-label">Client Code</div><div>${record.id}</div></div>
+                    <div class="detail-row"><div class="detail-label">Full Name</div><div>${record.firstName} ${record.surname}</div></div>
+                    <div class="detail-row"><div class="detail-label">Manifest Load</div><div>${record.people} Personnel</div></div>
+                    <div class="detail-row"><div class="detail-label">Mobile Contact</div><div>${record.phone}</div></div>
+                    <div class="detail-row"><div class="detail-label">Pickup Window</div><div>${new Date(record.pickup).toLocaleString()}</div></div>
+                    <div class="detail-row"><div class="detail-label">Terminal Destination</div><div>${record.address}</div></div>
+                    <div class="detail-row"><div class="detail-label">Operator Notes</div><div>${record.comments || "None"}</div></div>
+                `;
+
+                closeCheckInLookup();
+                document.getElementById('checkInDetailsModal').style.display = 'flex';
+            };
+        }
+
+        function executeCheckInProcess() {
+            alert(`Check-in pipeline successfully activated for tracking asset assigned to ${verifiedBookingRecord.firstName} ${verifiedBookingRecord.surname}. Proceeding with transport operational workflows.`);
+            closeCheckInDetails();
+            document.getElementById('lookupTargetCode').value = "";
+        }
+
+        // Inspection Functions
+        function openInspection() { document.getElementById('inspectionModal').style.display = 'flex'; }
+        function closeInspection() {
+            document.getElementById('inspectionModal').style.display = 'none';
+            document.getElementById('cameraView').style.display = 'none';
+            document.getElementById('saveBtn').style.display = 'none';
+            document.getElementById('cameraInput').value = "";
+        }
+        function triggerCameraInput() { document.getElementById('cameraInput').click(); }
+
+        function handlePhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    base64ImageData = e.target.result;
+                    const img = document.getElementById('cameraView');
+                    img.src = base64ImageData;
+                    img.style.display = 'block';
+                    document.getElementById('saveBtn').style.display = 'block';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function savePhotoLocally() {
+            const transaction = db.transaction(["photos"], "readwrite");
+            const store = transaction.objectStore("photos");
+            store.add({
+                id: `pic_${Date.now()}`,
+                operator: loggedInUser,
+                image: base64ImageData
+            }).onsuccess = function() {
+                alert("Inspection manifest snap saved.");
+                closeInspection();
+            };
+        }
+    </script>
+</body>
+</html>
